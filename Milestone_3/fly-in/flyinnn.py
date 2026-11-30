@@ -2,11 +2,11 @@ from enum import Enum
 
 from pydantic import BaseModel, Field
 
-class Zone(str, Enum):
-    normal = "normal"
-    blocked = "blocked"
-    restricted = "restricted"
-    priority = "priority"
+class ZoneType(str, Enum):
+    NORMAL = "normal"
+    BLOCKED = "blocked"
+    RESTRICTED = "restricted"
+    PRIORITY = "priority"
 
 class Color(str, Enum):
     red = "red"
