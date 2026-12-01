@@ -48,12 +48,6 @@ class Hub(BaseModel):
     @classmethod
     def validate_name(cls, value: str) -> str:
         """Ensure hub name is non-empty and has no dashes or whitespace.
-
-        Args:
-            value: Raw hub name.
-
-        Returns:
-            Validated hub name.
         """
         if not value:
             raise ValueError("Hub name cannot be empty.")
@@ -67,12 +61,6 @@ class Hub(BaseModel):
     @classmethod
     def validate_color(cls, value: str | None) -> str | None:
         """Ensure color is a single-word string when provided.
-
-        Args:
-            value: Optional color name.
-
-        Returns:
-            Validated color name or None.
         """
         if value is None:
             return None
@@ -89,14 +77,7 @@ class Hub(BaseModel):
 
     @property
     def move_cost(self) -> int | None:
-        """Return turn cost to enter this hub.
-
-        Returns:
-            2 for restricted zones, 1 for normal/priority zones.
-
-        Raises:
-            ValueError: If called on a blocked zone.
-        """
+        """Return turn cost to enter this hub, or None if blocked."""
         if self.zone == ZoneType.BLOCKED:
             return None
         if self.zone == ZoneType.RESTRICTED:
@@ -106,18 +87,12 @@ class Hub(BaseModel):
     @property
     def is_unlimited(self) -> bool:
         """Check whether capacity limits are ignored for this hub.
-
-        Returns:
-            True for start and end hubs, False otherwise.
         """
         return self.role in (HubRole.START, HubRole.END)
 
     @property
     def effective_capacity(self) -> int | None:
         """Return maximum concurrent drones, or None if unlimited.
-
-        Returns:
-            None for start/end hubs, otherwise max_drones.
         """
         if self.is_unlimited:
             return None
@@ -136,9 +111,6 @@ class Connection(BaseModel):
     @model_validator(mode="after")
     def validate_endpoints(self) -> Connection:
         """Reject self-loop connections.
-
-        Returns:
-            Validated Connection instance.
         """
         if self.hub_a == self.hub_b:
             raise ValueError(
@@ -149,18 +121,12 @@ class Connection(BaseModel):
     @property
     def key(self) -> frozenset[str]:
         """Return order-independent identifier for duplicate detection.
-
-        Returns:
-            Frozenset containing both endpoint hub names.
         """
         return frozenset((self.hub_a, self.hub_b))
 
     @property
     def name(self) -> str:
         """Return formatted connection name for simulation output.
-
-        Returns:
-            String formatted as '<hub_a>-<hub_b>'.
         """
         return f"{self.hub_a}-{self.hub_b}"
 
@@ -171,47 +137,31 @@ class DroneNetwork(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     nb_drones: int = Field(gt=0)
+    start_name: str
+    end_name: str
     hubs: dict[str, Hub]
     connections: tuple[Connection, ...]
 
-    _start_name: str = PrivateAttr(default="")
-    _end_name: str = PrivateAttr(default="")
     _adjacency: dict[str, dict[str, Connection]] = PrivateAttr(
         default_factory=dict
     )
 
     @model_validator(mode="after")
     def validate_and_index(self) -> DroneNetwork:
-        """Validate graph invariants and build adjacency map.
-
-        Returns:
-            Validated DroneNetwork instance.
-        """
-        starts: list[str] = []
-        ends: list[str] = []
+        """Validate graph invariants and build adjacency map."""
+        if self.start_name not in self.hubs:
+            raise ValueError(f"Unknown start hub: '{self.start_name}'.")
+        if self.end_name not in self.hubs:
+            raise ValueError(f"Unknown end hub: '{self.end_name}'.")
+        if self.start_name == self.end_name:
+            raise ValueError("start_hub and end_hub must be different hubs.")
 
         for key, hub in self.hubs.items():
             if key != hub.name:
                 raise ValueError(
                     f"Hub key '{key}' does not match hub.name '{hub.name}'."
                 )
-            if hub.role == HubRole.START:
-                starts.append(hub.name)
-            elif hub.role == HubRole.END:
-                ends.append(hub.name)
             self._adjacency[hub.name] = {}
-
-        if len(starts) != 1:
-            raise ValueError(
-                f"Expected exactly 1 start_hub, found {len(starts)}."
-            )
-        if len(ends) != 1:
-            raise ValueError(
-                f"Expected exactly 1 end_hub, found {len(ends)}."
-            )
-
-        self._start_name = starts[0]
-        self._end_name = ends[0]
 
         seen_edges: set[frozenset[str]] = set()
         for conn in self.connections:
@@ -234,21 +184,15 @@ class DroneNetwork(BaseModel):
     @property
     def start_hub(self) -> Hub:
         """Return the unique starting hub."""
-        return self.hubs[self._start_name]
+        return self.hubs[self.start_name]
 
     @property
     def end_hub(self) -> Hub:
         """Return the unique destination hub."""
-        return self.hubs[self._end_name]
+        return self.hubs[self.end_name]
 
     def neighbors(self, hub_name: str) -> dict[str, Connection]:
         """Return adjacent hubs and their connecting edges.
-
-        Args:
-            hub_name: Name of the hub to query.
-
-        Returns:
-            Mapping of neighbor hub names to Connection objects.
         """
         return self._adjacency[hub_name]
 
@@ -261,13 +205,5 @@ class DroneNetwork(BaseModel):
         }
 
     def get_connection(self, hub_a: str, hub_b: str) -> Connection | None:
-        """Return the connection between two hubs if it exists.
-
-        Args:
-            hub_a: First hub name.
-            hub_b: Second hub name.
-
-        Returns:
-            Connection instance or None if not directly linked.
-        """
+        """Return the connection between two hubs if it exists."""
         return self._adjacency.get(hub_a, {}).get(hub_b)
