@@ -120,7 +120,8 @@ class DroneRouter:
         reservations: ReservationTable,
         max_turns: int,
     ) -> list[PathStep] | None:
-        """Run Space-Time A* for a single drone against current reservations."""
+        """Run Space-Time A* for a single drone against current reservations.
+        """
         start_name = self._network.start_name
         end_name = self._network.end_name
 

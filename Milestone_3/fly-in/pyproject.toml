@@ -5,6 +5,7 @@ description = "Drone routing simulation system"
 requires-python = ">=3.10"
 dependencies = [
     "pydantic>=2.9.0",
+    "pygame-ce>=2.5.8",
 ]
 
 [dependency-groups]
@@ -24,6 +25,11 @@ warn_unused_ignores = true
 disallow_untyped_defs = true
 check_untyped_defs = true
 exclude = ["tests/"]
+
+[[tool.mypy.overrides]]
+module = ["pygame", "pygame.*"]
+ignore_missing_imports = true
+
 
 [tool.pydantic-mypy]
 init_forbid_extra = true
