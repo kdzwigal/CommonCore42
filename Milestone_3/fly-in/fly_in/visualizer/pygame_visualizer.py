@@ -103,15 +103,14 @@ class PygameVisualizer:
         }
         self._hub_positions: dict[str, Point] = {}
         self._hub_radii: dict[str, int] = {}
-        self._snapshots: list[TurnSnapshot] = []
+        self._init_layout()
+        self._snapshots: list[TurnSnapshot] = self._build_snapshots()
 
     def run(self) -> None:
         """Open the Pygame window and run the interactive animation loop."""
         pygame.init()
         try:
-            screen = pygame.display.set_mode(
-                (self._width, self._height), pygame.RESIZABLE
-            )
+            screen = pygame.display.set_mode((self._width, self._height))
             pygame.display.set_caption("Fly-in — Drone Routing Simulation")
             clock = pygame.time.Clock()
 
@@ -120,11 +119,9 @@ class PygameVisualizer:
             font_drone = pygame.font.SysFont("monospace", 12, bold=True)
             font_hud = pygame.font.SysFont("monospace", 14, bold=True)
 
-            self._rebuild_layout()
-
             playing = True
             running = True
-            turns_per_sec = 1.2
+            turns_per_sec = 1.0
             progress = 0.0
             max_turn = float(self._result.total_turns)
 
@@ -133,13 +130,6 @@ class PygameVisualizer:
                 for event in pygame.event.get():
                     if event.type == pygame.QUIT:
                         running = False
-                    elif event.type == pygame.VIDEORESIZE:
-                        self._width = max(event.w, 640)
-                        self._height = max(event.h, 420)
-                        screen = pygame.display.set_mode(
-                            (self._width, self._height), pygame.RESIZABLE
-                        )
-                        self._rebuild_layout()
                     elif event.type == pygame.KEYDOWN:
                         if event.key in (pygame.K_ESCAPE, pygame.K_q):
                             running = False
@@ -182,8 +172,8 @@ class PygameVisualizer:
         finally:
             pygame.quit()
 
-    def _rebuild_layout(self) -> None:
-        """Compute screen coordinates, hub radii, and turn snapshots."""
+    def _init_layout(self) -> None:
+        """Compute hub positions and hub radii."""
         hubs = list(self._network.hubs.values())
         xs = [hub.x for hub in hubs]
         ys = [hub.y for hub in hubs]
@@ -232,8 +222,6 @@ class PygameVisualizer:
                 self._hub_radii[hub.name] = int(base_r * 1.08)
             else:
                 self._hub_radii[hub.name] = base_r
-
-        self._snapshots = self._build_snapshots()
 
     def _build_snapshots(self) -> list[TurnSnapshot]:
         """Precompute drone positions and occupancy counts for each turn."""
@@ -352,8 +340,8 @@ class PygameVisualizer:
         )
         active_snap = self._snapshots[active_idx]
         is_finished = (
-                self._result.total_turns > 0
-                and progress >= float(self._result.total_turns)
+            self._result.total_turns > 0
+            and progress >= float(self._result.total_turns)
         )
         edge_counts = {} if is_finished else active_snap.edge_counts
 
@@ -384,7 +372,7 @@ class PygameVisualizer:
         edge_counts: dict[frozenset[str], int],
         font_badge: pygame.font.Font,
     ) -> None:
-        """Draw edges with capacity-scaled width, arrowheads, and pills."""
+        """Draw edges with capacity-scaled width and pills."""
         for conn in self._network.connections:
             p1 = self._hub_positions[conn.hub_a]
             p2 = self._hub_positions[conn.hub_b]
@@ -399,7 +387,7 @@ class PygameVisualizer:
 
             ux, uy = dx / dist, dy / dist
             start_pt = (p1[0] + ux * (r1 + 3), p1[1] + uy * (r1 + 3))
-            end_pt = (p2[0] - ux * (r2 + 5), p2[1] - uy * (r2 + 5))
+            end_pt = (p2[0] - ux * (r2 + 3), p2[1] - uy * (r2 + 3))
 
             used = edge_counts.get(conn.key, 0)
             cap = conn.max_link_capacity
@@ -411,14 +399,8 @@ class PygameVisualizer:
                 color = EDGE_COLOR
 
             width = min(10, 2 + cap * 2)
-            arrow_len = 12.0 + cap * 1.5
-            line_end = (
-                end_pt[0] - ux * (arrow_len * 0.7),
-                end_pt[1] - uy * (arrow_len * 0.7),
-            )
 
-            pygame.draw.line(screen, color, start_pt, line_end, width)
-            self._draw_arrowhead(screen, end_pt, ux, uy, arrow_len, color)
+            pygame.draw.line(screen, color, start_pt, end_pt, width)
 
             # Edge capacity pill at midpoint.
             mx = (start_pt[0] + end_pt[0]) / 2.0
@@ -437,27 +419,6 @@ class PygameVisualizer:
                 pill_fg,
                 color,
             )
-
-    @staticmethod
-    def _draw_arrowhead(
-        screen: pygame.Surface,
-        tip: Point,
-        ux: float,
-        uy: float,
-        size: float,
-        color: RGB,
-    ) -> None:
-        """Draw a filled triangle arrowhead at the destination end of edge."""
-        base_x = tip[0] - ux * size
-        base_y = tip[1] - uy * size
-        perp_x = -uy * (size * 0.55)
-        perp_y = ux * (size * 0.55)
-        points = [
-            tip,
-            (base_x + perp_x, base_y + perp_y),
-            (base_x - perp_x, base_y - perp_y),
-        ]
-        pygame.draw.polygon(screen, color, points)
 
     def _draw_hubs(
         self,
