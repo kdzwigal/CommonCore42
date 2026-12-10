@@ -79,7 +79,6 @@ class TurnSnapshot:
     move_windows: dict[int, tuple[float, float]]
 
 
-
 class PygameVisualizer:
     """Renders an animated 2D network and drone fleet using Pygame."""
 
@@ -380,7 +379,6 @@ class PygameVisualizer:
             edge_counts=dict(edge_usage),
             move_windows=move_windows,
         )
-
 
     @staticmethod
     def _spread_group(
