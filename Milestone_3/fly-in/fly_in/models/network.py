@@ -62,9 +62,9 @@ class Hub(BaseModel):
     def validate_color(cls, value: str | None) -> str | None:
         """Ensure color is a single-word string when provided.
         """
-        if value is None:
+        if not value or value is None:
             return None
-        if not value or any(ch.isspace() for ch in value):
+        if "-" in value or any(ch.isspace() for ch in value):
             raise ValueError(
                 f"Invalid color '{value}': must be a single word."
             )
@@ -131,7 +131,7 @@ class Connection(BaseModel):
         return f"{self.hub_a}-{self.hub_b}"
 
 
-class DroneNetwork(BaseModel):
+class DroneRadar(BaseModel):
     """Complete validated graph of hubs and connections."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -147,7 +147,7 @@ class DroneNetwork(BaseModel):
     )
 
     @model_validator(mode="after")
-    def validate_and_index(self) -> DroneNetwork:
+    def validate_and_index(self) -> DroneRadar:
         """Validate graph invariants and build adjacency map."""
         if self.start_name not in self.hubs:
             raise ValueError(f"Unknown start hub: '{self.start_name}'.")

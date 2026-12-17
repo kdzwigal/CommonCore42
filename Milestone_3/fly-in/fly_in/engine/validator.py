@@ -6,7 +6,7 @@ from collections import Counter
 
 from fly_in.engine.simulation import DroneMove, SimulationResult
 from fly_in.models.drone import Drone
-from fly_in.models.network import Connection, DroneNetwork, ZoneType
+from fly_in.models.network import Connection, DroneRadar, ZoneType
 
 
 class SimulationValidationError(Exception):
@@ -16,7 +16,7 @@ class SimulationValidationError(Exception):
 class SimulationValidator:
     """Independently verifies that a simulation obeys all Fly-in rules."""
 
-    def __init__(self, network: DroneNetwork) -> None:
+    def __init__(self, network: DroneRadar) -> None:
         """Initialize validator with a static network definition.
 
         Args:

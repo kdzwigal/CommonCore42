@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 
-from fly_in.models.network import DroneNetwork
+from fly_in.models.network import DroneRadar
 from fly_in.pathfinding.reservations import PathStep
 
 
@@ -61,7 +61,7 @@ class SimulationResult:
 class SimulationEngine:
     """Builds a synchronized turn-by-turn simulation from planned paths."""
 
-    def __init__(self, network: DroneNetwork) -> None:
+    def __init__(self, network: DroneRadar) -> None:
         """Initialize the simulation engine for a validated network.
 
         Args:

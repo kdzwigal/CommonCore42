@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 
-from fly_in.models.network import Connection, DroneNetwork
+from fly_in.models.network import Connection, DroneRadar
 
 
 @dataclass(frozen=True)
@@ -29,7 +29,7 @@ class PathStep:
 class ReservationTable:
     """Tracks per-turn occupancy of hubs and bidirectional connections."""
 
-    def __init__(self, network: DroneNetwork) -> None:
+    def __init__(self, network: DroneRadar) -> None:
         """Initialize empty reservation counters for a network.
 
         Args:

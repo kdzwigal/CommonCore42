@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from fly_in.models.network import (
     Connection,
-    DroneNetwork,
+    DroneRadar,
     Hub,
     HubRole,
     ZoneType,
@@ -46,7 +46,7 @@ class MapParseError(Exception):
 class MapParser:
     """Parses map definitions into a validated DroneNetwork."""
 
-    def parse_file(self, file_path: Path | str) -> DroneNetwork:
+    def parse_file(self, file_path: Path | str) -> DroneRadar:
         """Read and parse a map file from disk.
 
         Args:
@@ -67,7 +67,7 @@ class MapParser:
                 f"Cannot read map file '{path}': {exc.strerror or exc}"
             ) from exc
 
-    def parse_lines(self, lines: Iterable[str]) -> DroneNetwork:
+    def parse_lines(self, lines: Iterable[str]) -> DroneRadar:
         """Parse an iterable of raw lines into a DroneNetwork.
 
         Args:
@@ -135,7 +135,7 @@ class MapParser:
             raise MapParseError("Missing 'end_hub:' definition.")
 
         try:
-            return DroneNetwork(
+            return DroneRadar(
                 nb_drones=nb_drones,
                 start_name=start_name,
                 end_name=end_name,

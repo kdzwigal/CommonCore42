@@ -43,7 +43,7 @@ These directly violate mandatory/blocking rules in `FlyIn.pdf`:
 | :--- | :--- | :--- |
 | **No graph libraries** (`networkx`, `graphlib`, etc.) | **PASS** | Dependencies in `pyproject.toml` are only `pydantic` (data models/validation) and `pygame-ce` (GUI). Stdlib imports are `argparse`, `collections`, `collections.abc`, `dataclasses`, `enum`, `heapq`, `math`, `os`, `pathlib`, `sys`. All graph, BFS, Dijkstra, Space-Time A*, reservation, simulation, and validation logic is built from scratch. |
 | **Python >= 3.10** | **PASS** | Configured in `pyproject.toml` (`>=3.10`) and `[tool.mypy] python_version = "3.10"`. Uses `from __future__ import annotations` consistently. |
-| **Completely object-oriented** | **PASS** | All domain logic is encapsulated in classes: `Hub`, `Connection`, `DroneNetwork`, `Drone`, `MapParser`, `ReservationTable`, `DroneRouter`, `SimulationEngine`, `SimulationValidator`, `PygameVisualizer`, `FlyInApp`. Only thin CLI entry wrappers `parse_args` and `main` in `main.py` are module-level functions. |
+| **Completely object-oriented** | **PASS** | All domain logic is encapsulated in classes: `Hub`, `Connection`, `DroneRadar`, `Drone`, `MapParser`, `ReservationTable`, `DroneRouter`, `SimulationEngine`, `SimulationValidator`, `PygameVisualizer`, `FlyInApp`. Only thin CLI entry wrappers `parse_args` and `main` in `main.py` are module-level functions. |
 | **Typesafe (`flake8` + `mypy`)** | **FAIL** | Active codebase is clean under `mypy --strict`, but blocked by `flyinnn.py`, `pygame_visualizer2.py`, and `tests/test_parser.py` as noted above. |
 
 ---
@@ -84,7 +84,7 @@ Every single mandatory map **and** the optional Challenger map hit the **exact o
 ## 5. Logic, Parser & Edge-Case Audit (Chapters VI & VII)
 
 ### What is solid
-- **Parser (`MapParser` & `DroneNetwork`)**:
+- **Parser (`MapParser` & `DroneRadar`)**:
   - Enforces `nb_drones: <positive_integer>` as the first non-comment/non-blank directive.
   - Enforces unique `start_hub:`, unique `end_hub:`, unique zone names without dashes/spaces, integer coordinates (including negatives), valid zone types (`normal`, `blocked`, `restricted`, `priority`), any single-word `color`, positive integer capacities, arbitrary tag ordering in `[...]`, no duplicate metadata keys, and no unknown metadata keys.
   - Ignores `max_drones` on `start_hub` and `end_hub` without raising a validation error (`Hub.effective_capacity`).

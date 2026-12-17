@@ -15,7 +15,7 @@ from fly_in.engine.simulation import SimulationResult  # noqa: E402
 from fly_in.models.drone import Drone  # noqa: E402
 from fly_in.models.network import (  # noqa: E402
     Connection,
-    DroneNetwork,
+    DroneRadar,
     Hub,
     HubRole,
     ZoneType,
@@ -80,7 +80,7 @@ class PygameVisualizer:
 
     def __init__(
         self,
-        network: DroneNetwork,
+        network: DroneRadar,
         result: SimulationResult,
         width: int = 1280,
         height: int = 760,

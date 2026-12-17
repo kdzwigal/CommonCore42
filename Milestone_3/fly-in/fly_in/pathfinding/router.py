@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import deque
 import heapq
 
-from fly_in.models.network import DroneNetwork, ZoneType
+from fly_in.models.network import DroneRadar, ZoneType
 from fly_in.pathfinding.reservations import PathStep, ReservationTable
 
 State = tuple[int, str]
@@ -20,7 +20,7 @@ class UnsolvableMapError(Exception):
 class DroneRouter:
     """Computes collision-free space-time paths for a fleet of drones."""
 
-    def __init__(self, network: DroneNetwork) -> None:
+    def __init__(self, network: DroneRadar) -> None:
         """Initialize router for a validated drone network.
 
         Args:
