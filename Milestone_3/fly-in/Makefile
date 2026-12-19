@@ -17,6 +17,7 @@ MAP_HARD1 := maps/hard/01_maze_nightmare.txt
 MAP_HARD2 := maps/hard/02_capacity_hell.txt
 MAP_HARD3 := maps/hard/03_ultimate_challenge.txt
 MAP_CHALLENGER1 := maps/challenger/01_the_impossible_dream.txt
+SUBJECT := maps/new/subject.txt
 
 .PHONY: install run debug clean lint lint-strict test \
 	easy1 easy2 easy3 \
@@ -78,3 +79,6 @@ hard3:
 
 challenger challenger1:
 	$(PYTHON) main.py $(MAP_CHALLENGER1) $(FLAGS)
+
+subject:
+	$(PYTHON) main.py $(SUBJECT) $(FLAGS)

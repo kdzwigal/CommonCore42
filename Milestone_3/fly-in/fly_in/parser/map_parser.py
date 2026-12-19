@@ -44,7 +44,7 @@ class MapParseError(Exception):
 
 
 class MapParser:
-    """Parses map definitions into a validated DroneNetwork."""
+    """Parses map definitions into a validated DroneRadar."""
 
     def parse_file(self, file_path: Path | str) -> DroneRadar:
         """Read and parse a map file from disk.
@@ -53,7 +53,7 @@ class MapParser:
             file_path: Path to the input map file.
 
         Returns:
-            Validated DroneNetwork instance.
+            Validated DroneRadar instance.
 
         Raises:
             MapParseError: If the file cannot be read or contains errors.
@@ -68,13 +68,13 @@ class MapParser:
             ) from exc
 
     def parse_lines(self, lines: Iterable[str]) -> DroneRadar:
-        """Parse an iterable of raw lines into a DroneNetwork.
+        """Parse an iterable of raw lines into a DroneRadar.
 
         Args:
             lines: Sequence or stream of lines from a map file.
 
         Returns:
-            Validated DroneNetwork instance.
+            Validated DroneRadar instance.
 
         Raises:
             MapParseError: On any syntax or semantic validation failure.
